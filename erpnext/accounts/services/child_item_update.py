@@ -291,7 +291,11 @@ class ChildItemUpdater:
 				).format(frappe.bold(new_data.get("item_code")))
 			)
 
-		if flt(new_data.get("qty")) < qty_to_check:
+		new_qty = flt(new_data.get("qty"))
+		if self.parent_doctype == "Quotation":
+			new_qty *= flt(new_data.get("conversion_factor")) or flt(child_item.get("conversion_factor")) or 1
+
+		if new_qty < qty_to_check:
 			frappe.throw(_("Cannot reduce quantity than ordered or purchased quantity"))
 
 	def _validate_fg_item_for_subcontracting(self, new_data: dict, is_new: bool) -> None:
